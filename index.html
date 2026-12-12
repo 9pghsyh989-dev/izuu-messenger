@@ -5,80 +5,181 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IZUU Messenger</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;font-family:Arial,sans-serif;
+ margin:0;
+ font-family:Arial,sans-serif;
  background:linear-gradient(135deg,#fff0f6,#fce4ec);
- min-height:100vh;display:flex;align-items:center;
- justify-content:center;padding:20px;color:#333;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ color:#333;
 }
 .card{
- background:white;width:100%;max-width:400px;
- padding:30px 24px;border-radius:24px;
- box-shadow:0 12px 40px #d81b6030;text-align:center;
+ background:white;
+ width:100%;
+ max-width:420px;
+ padding:30px 24px;
+ border-radius:24px;
+ box-shadow:0 12px 40px #d81b6030;
+ text-align:center;
 }
 .logo{
- width:75px;height:75px;border-radius:24px;
- background:#e91e63;color:white;font-size:35px;
- display:grid;place-items:center;margin:auto;
+ width:75px;height:75px;
+ border-radius:24px;
+ background:#e91e63;
+ color:white;
+ font-size:32px;
+ display:grid;
+ place-items:center;
+ margin:auto;
  font-weight:bold;
 }
 h1{color:#e91e63;margin-bottom:5px}
-.subtitle{color:#888;font-size:14px;margin-bottom:28px}
+.subtitle{color:#888;font-size:14px;margin-bottom:25px}
 input{
- width:100%;padding:15px;margin:9px 0;
- border:1px solid #f3b5cc;border-radius:12px;
- font-size:16px;outline:none;
+ width:100%;
+ padding:15px;
+ margin:9px 0;
+ border:1px solid #f3b5cc;
+ border-radius:12px;
+ font-size:16px;
+ outline:none;
 }
 input:focus{border-color:#e91e63}
 button{
- width:100%;padding:15px;border:0;border-radius:12px;
- background:#e91e63;color:white;font-size:16px;
- font-weight:bold;margin-top:12px;cursor:pointer;
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:12px;
+ background:#e91e63;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ margin-top:12px;
+ cursor:pointer;
 }
 button:disabled{opacity:.5}
-#message{font-size:14px;margin-top:18px;color:#555}
-#recaptcha-container{margin-top:15px}
-.hidden{display:none}
+.secondary{background:#fce4ec;color:#c2185b}
+.hidden{display:none!important}
+#message{font-size:14px;margin-top:18px;color:#555;word-break:break-word}
+.profile-icon{
+ width:90px;height:90px;
+ background:#fce4ec;
+ color:#e91e63;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ margin:15px auto;
+ font-size:35px;
+ font-weight:bold;
+}
+.info{
+ background:#fff5f8;
+ padding:12px;
+ border-radius:12px;
+ text-align:left;
+ margin:10px 0;
+ font-size:13px;
+ overflow-wrap:anywhere;
+}
+.info strong{color:#c2185b}
 </style>
 </head>
+
 <body>
 
 <div class="card">
+
  <div class="logo">IZ</div>
  <h1>IZUU Messenger</h1>
  <p class="subtitle">Private conversations, closer connections.</p>
 
+ <!-- LOGIN -->
  <div id="loginArea">
-  <input id="phone" type="tel" value="+92" placeholder="+923001234567">
+  <input id="phone" type="tel" value="+92"
+   placeholder="+923001234567">
+
   <button id="sendOTP">Send Verification Code</button>
+
   <div id="recaptcha-container"></div>
 
   <div id="otpArea" class="hidden">
    <input id="otp" type="text" inputmode="numeric"
-   placeholder="Enter 6-digit OTP" maxlength="6">
+    maxlength="6" placeholder="Enter 6-digit OTP">
    <button id="verifyOTP">Verify & Login</button>
   </div>
  </div>
 
- <div id="userArea" class="hidden">
-  <h2>Welcome to IZUU!</h2>
-  <p id="userPhone"></p>
-  <button id="logout">Logout</button>
+ <!-- PROFILE CREATION -->
+ <div id="profileArea" class="hidden">
+  <h2>Create Your Profile</h2>
+  <p class="subtitle">Welcome! Tell us your name.</p>
+
+  <div class="profile-icon" id="profileInitial">IZ</div>
+
+  <input id="fullName" type="text"
+   placeholder="Enter your full name" maxlength="60">
+
+  <input id="profilePhone" type="text" disabled>
+
+  <button id="saveProfile">Save Profile</button>
  </div>
 
- <p id="message">Welcome! Login with your phone number.</p>
+ <!-- PROFILE VIEW -->
+ <div id="userArea" class="hidden">
+  <div class="profile-icon" id="userInitial">IZ</div>
+
+  <h2 id="displayName">Welcome!</h2>
+  <p class="subtitle">Your IZUU account is ready.</p>
+
+  <div class="info">
+   <strong>Phone Number</strong>
+   <p id="displayPhone"></p>
+  </div>
+
+  <div class="info">
+   <strong>Unique User ID</strong>
+   <p id="displayUID"></p>
+  </div>
+
+  <div class="info">
+   <strong>Registration Date</strong>
+   <p id="displayDate"></p>
+  </div>
+
+  <button id="logout" class="secondary">Logout</button>
+ </div>
+
+ <p id="message">Welcome to IZUU Messenger!</p>
+
 </div>
 
 <script type="module">
+
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
 import {
- getAuth, RecaptchaVerifier, signInWithPhoneNumber,
- onAuthStateChanged, signOut
+ getAuth,
+ RecaptchaVerifier,
+ signInWithPhoneNumber,
+ onAuthStateChanged,
+ signOut
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+import {
+ getFirestore,
+ doc,
+ getDoc,
+ setDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
 
 const firebaseConfig = {
  apiKey: "AIzaSyBSyjRK2S_SNuyW8zyuiNEoloFn7aO9ap0",
@@ -92,87 +193,205 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
-let confirmationResult;
-let verifier;
 
-function showMessage(text){
+let confirmationResult = null;
+let verifier = null;
+
+function message(text){
  $("message").textContent = text;
 }
 
-$("sendOTP").addEventListener("click", async()=>{
+function show(area){
+ ["loginArea","profileArea","userArea"].forEach(id=>{
+  $(id).classList.add("hidden");
+ });
+ $(area).classList.remove("hidden");
+}
+
+function initials(name){
+ return (name || "IZ").trim().charAt(0).toUpperCase();
+}
+
+
+// SEND OTP
+
+$("sendOTP").addEventListener("click",async()=>{
+
  const phone = $("phone").value.trim();
 
  if(!/^\+[1-9]\d{7,14}$/.test(phone)){
-  showMessage("Please enter a valid phone number with country code.");
+  message("Please enter a valid phone number with country code.");
   return;
  }
 
  try{
   $("sendOTP").disabled = true;
-  showMessage("Sending verification code...");
+  message("Preparing verification...");
 
   if(!verifier){
-   verifier = new RecaptchaVerifier(auth,"sendOTP",{
-   size:"invisible"
-});
+   verifier = new RecaptchaVerifier(
+    auth,
+    "recaptcha-container",
+    {size:"normal"}
+   );
   }
 
   confirmationResult =
    await signInWithPhoneNumber(auth,phone,verifier);
 
   $("otpArea").classList.remove("hidden");
-  showMessage("OTP sent! Please check your phone.");
+  message("Verification code sent. Enter your OTP.");
+
  }catch(error){
   console.error(error);
-  showMessage(error.message);
+  message(error.message);
+
   if(verifier){
    verifier.clear();
    verifier = null;
   }
+
  }finally{
   $("sendOTP").disabled = false;
  }
 });
 
+
+// VERIFY OTP
+
 $("verifyOTP").addEventListener("click",async()=>{
+
  const code = $("otp").value.trim();
 
  if(!/^\d{6}$/.test(code)){
-  showMessage("Please enter the 6-digit OTP.");
+  message("Please enter the 6-digit OTP.");
   return;
  }
 
  try{
-  showMessage("Verifying OTP...");
+  $("verifyOTP").disabled = true;
+  message("Verifying your account...");
+
   await confirmationResult.confirm(code);
-  showMessage("Login successful!");
+
  }catch(error){
   console.error(error);
-  showMessage("OTP incorrect or expired. Please try again.");
+  message(error.message);
+
+ }finally{
+  $("verifyOTP").disabled = false;
  }
 });
 
-onAuthStateChanged(auth,user=>{
- if(user){
-  $("loginArea").classList.add("hidden");
-  $("userArea").classList.remove("hidden");
-  $("userPhone").textContent = user.phoneNumber || "";
- }else{
-  $("loginArea").classList.remove("hidden");
-  $("userArea").classList.add("hidden");
+
+// CHECK PROFILE AFTER LOGIN
+
+onAuthStateChanged(auth,async user=>{
+
+ if(!user){
+  show("loginArea");
+  return;
+ }
+
+ try{
+  message("Checking your profile...");
+
+  const userRef = doc(db,"users",user.uid);
+  const userSnap = await getDoc(userRef);
+
+  if(userSnap.exists()){
+
+   const data = userSnap.data();
+
+   $("displayName").textContent = data.name || "IZUU User";
+   $("displayPhone").textContent = user.phoneNumber || "";
+   $("displayUID").textContent = user.uid;
+   $("userInitial").textContent = initials(data.name);
+
+   if(data.createdAt && data.createdAt.toDate){
+    $("displayDate").textContent =
+     data.createdAt.toDate().toLocaleDateString();
+   }else{
+    $("displayDate").textContent = "Registered";
+   }
+
+   show("userArea");
+   message("Welcome back to IZUU Messenger!");
+
+  }else{
+
+   $("profilePhone").value = user.phoneNumber || "";
+   $("fullName").value = "";
+   show("profileArea");
+   message("Please create your profile.");
+
+  }
+
+ }catch(error){
+  console.error(error);
+  message("Profile error: " + error.message);
  }
 });
+
+
+// SAVE PROFILE
+
+$("saveProfile").addEventListener("click",async()=>{
+
+ const user = auth.currentUser;
+ const name = $("fullName").value.trim();
+
+ if(!user){
+  message("Please login first.");
+  return;
+ }
+
+ if(name.length < 2){
+  message("Please enter your full name.");
+  return;
+ }
+
+ try{
+  $("saveProfile").disabled = true;
+  message("Saving your profile...");
+
+  const userRef = doc(db,"users",user.uid);
+
+  await setDoc(userRef,{
+   uid:user.uid,
+   name:name,
+   phone:user.phoneNumber || "",
+   createdAt:serverTimestamp()
+  });
+
+  message("Profile saved successfully!");
+
+ }catch(error){
+  console.error(error);
+  message("Unable to save: " + error.message);
+
+ }finally{
+  $("saveProfile").disabled = false;
+ }
+});
+
+
+// LOGOUT
 
 $("logout").addEventListener("click",async()=>{
+
  try{
   await signOut(auth);
-  showMessage("You have logged out.");
+  message("You have logged out.");
+
  }catch(error){
-  showMessage(error.message);
+  message(error.message);
  }
 });
+
 </script>
 </body>
 </html>
