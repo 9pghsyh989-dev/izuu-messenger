@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IZUU Messenger</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#fff0f6,#fce4ec);
+ min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:20px;color:#333;
+}
+.card{
+ background:white;width:100%;max-width:400px;
+ padding:30px 24px;border-radius:24px;
+ box-shadow:0 12px 40px #d81b6030;text-align:center;
+}
+.logo{
+ width:75px;height:75px;border-radius:24px;
+ background:#e91e63;color:white;font-size:35px;
+ display:grid;place-items:center;margin:auto;
+ font-weight:bold;
+}
+h1{color:#e91e63;margin-bottom:5px}
+.subtitle{color:#888;font-size:14px;margin-bottom:28px}
+input{
+ width:100%;padding:15px;margin:9px 0;
+ border:1px solid #f3b5cc;border-radius:12px;
+ font-size:16px;outline:none;
+}
+input:focus{border-color:#e91e63}
+button{
+ width:100%;padding:15px;border:0;border-radius:12px;
+ background:#e91e63;color:white;font-size:16px;
+ font-weight:bold;margin-top:12px;cursor:pointer;
+}
+button:disabled{opacity:.5}
+#message{font-size:14px;margin-top:18px;color:#555}
+#recaptcha-container{margin-top:15px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="card">
+ <div class="logo">IZ</div>
+ <h1>IZUU Messenger</h1>
+ <p class="subtitle">Private conversations, closer connections.</p>
+
+ <div id="loginArea">
+  <input id="phone" type="tel" value="+92" placeholder="+923001234567">
+  <button id="sendOTP">Send Verification Code</button>
+  <div id="recaptcha-container"></div>
+
+  <div id="otpArea" class="hidden">
+   <input id="otp" type="text" inputmode="numeric"
+   placeholder="Enter 6-digit OTP" maxlength="6">
+   <button id="verifyOTP">Verify & Login</button>
+  </div>
+ </div>
+
+ <div id="userArea" class="hidden">
+  <h2>Welcome to IZUU!</h2>
+  <p id="userPhone"></p>
+  <button id="logout">Logout</button>
+ </div>
+
+ <p id="message">Welcome! Login with your phone number.</p>
+</div>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+
+import {
+ getAuth, RecaptchaVerifier, signInWithPhoneNumber,
+ onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBSyjRK2S_SNuyW8zyuiNEoloFn7aO9ap0",
+ authDomain: "izuu-messenger.firebaseapp.com",
+ projectId: "izuu-messenger",
+ storageBucket: "izuu-messenger.firebasestorage.app",
+ messagingSenderId: "339993689873",
+ appId: "1:339993689873:web:498f436ea43432c89f56b0",
+ measurementId: "G-MSGXL6N2YZ"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const $ = id => document.getElementById(id);
+let confirmationResult;
+let verifier;
+
+function showMessage(text){
+ $("message").textContent = text;
+}
+
+$("sendOTP").addEventListener("click", async()=>{
+ const phone = $("phone").value.trim();
+
+ if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+  showMessage("Please enter a valid phone number with country code.");
+  return;
+ }
+
+ try{
+  $("sendOTP").disabled = true;
+  showMessage("Sending verification code...");
+
+  if(!verifier){
+   verifier = new RecaptchaVerifier(auth,"recaptcha-container",{
+    size:"normal"
+   });
+  }
+
+  confirmationResult =
+   await signInWithPhoneNumber(auth,phone,verifier);
+
+  $("otpArea").classList.remove("hidden");
+  showMessage("OTP sent! Please check your phone.");
+ }catch(error){
+  console.error(error);
+  showMessage(error.message);
+  if(verifier){
+   verifier.clear();
+   verifier = null;
+  }
+ }finally{
+  $("sendOTP").disabled = false;
+ }
+});
+
+$("verifyOTP").addEventListener("click",async()=>{
+ const code = $("otp").value.trim();
+
+ if(!/^\d{6}$/.test(code)){
+  showMessage("Please enter the 6-digit OTP.");
+  return;
+ }
+
+ try{
+  showMessage("Verifying OTP...");
+  await confirmationResult.confirm(code);
+  showMessage("Login successful!");
+ }catch(error){
+  console.error(error);
+  showMessage("OTP incorrect or expired. Please try again.");
+ }
+});
+
+onAuthStateChanged(auth,user=>{
+ if(user){
+  $("loginArea").classList.add("hidden");
+  $("userArea").classList.remove("hidden");
+  $("userPhone").textContent = user.phoneNumber || "";
+ }else{
+  $("loginArea").classList.remove("hidden");
+  $("userArea").classList.add("hidden");
+ }
+});
+
+$("logout").addEventListener("click",async()=>{
+ try{
+  await signOut(auth);
+  showMessage("You have logged out.");
+ }catch(error){
+  showMessage(error.message);
+ }
+});
+</script>
+</body>
+</html>
