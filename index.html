@@ -114,9 +114,9 @@ $("sendOTP").addEventListener("click", async()=>{
   showMessage("Sending verification code...");
 
   if(!verifier){
-   verifier = new RecaptchaVerifier(auth,"recaptcha-container",{
-    size:"normal"
-   });
+   verifier = new RecaptchaVerifier(auth,"sendOTP",{
+   size:"invisible"
+});
   }
 
   confirmationResult =
