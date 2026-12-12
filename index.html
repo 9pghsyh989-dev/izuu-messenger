@@ -5,334 +5,241 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IZUU Messenger</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:linear-gradient(135deg,#fff0f6,#fce4ec);
- min-height:100vh;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:20px;
- color:#333;
-}
-.card{
- background:white;
- width:100%;
- max-width:420px;
- padding:30px 24px;
- border-radius:24px;
- box-shadow:0 12px 40px #d81b6030;
- text-align:center;
-}
-.logo{
- width:75px;height:75px;
- border-radius:24px;
- background:#e91e63;
- color:white;
- font-size:32px;
- display:grid;
- place-items:center;
- margin:auto;
- font-weight:bold;
-}
-h1{color:#e91e63;margin-bottom:5px}
-.subtitle{color:#888;font-size:14px;margin-bottom:25px}
-input{
- width:100%;
- padding:15px;
- margin:9px 0;
- border:1px solid #f3b5cc;
- border-radius:12px;
- font-size:16px;
- outline:none;
-}
-input:focus{border-color:#e91e63}
-button{
- width:100%;
- padding:15px;
- border:0;
- border-radius:12px;
- background:#e91e63;
- color:white;
- font-size:16px;
- font-weight:bold;
- margin-top:12px;
- cursor:pointer;
-}
-button:disabled{opacity:.5}
-.secondary{background:#fce4ec;color:#c2185b}
+body{margin:0;font-family:Arial,sans-serif;background:#fff0f6;color:#333}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
 .hidden{display:none!important}
-#message{font-size:14px;margin-top:18px;color:#555;word-break:break-word}
-.profile-icon{
- width:90px;height:90px;
- background:#fce4ec;
- color:#e91e63;
- border-radius:50%;
- display:grid;
- place-items:center;
- margin:15px auto;
- font-size:35px;
- font-weight:bold;
+#app{max-width:1000px;margin:auto;min-height:100vh;background:white}
+header{background:#e91e63;color:white;padding:17px 20px;display:flex;align-items:center;justify-content:space-between}
+header h2{margin:0;font-size:22px}
+header button{background:#fff;color:#c2185b;padding:9px 13px;border-radius:9px}
+.card{max-width:420px;margin:55px auto;padding:25px;background:white;border-radius:20px;box-shadow:0 8px 35px #d81b6020;text-align:center}
+.logo{width:70px;height:70px;border-radius:22px;background:#e91e63;color:white;display:grid;place-items:center;font-size:30px;font-weight:bold;margin:auto}
+h1{color:#e91e63}
+input{width:100%;padding:14px;border:1px solid #f2b6ce;border-radius:11px;margin:8px 0;outline:none}
+input:focus{border-color:#e91e63}
+.primary{background:#e91e63;color:white;padding:14px;border-radius:11px;width:100%;margin-top:9px;font-weight:bold}
+.secondary{background:#fce4ec;color:#c2185b;padding:12px;border-radius:10px}
+#message{font-size:13px;color:#666;overflow-wrap:anywhere}
+.layout{display:grid;grid-template-columns:320px 1fr;height:calc(100vh - 62px);min-height:520px}
+.sidebar{border-right:1px solid #f4d6e2;overflow-y:auto}
+.side-title{padding:17px;font-weight:bold;color:#c2185b}
+#userList{padding:0 10px}
+.user-item{display:flex;align-items:center;gap:12px;padding:13px 10px;border-bottom:1px solid #f8e8ef;cursor:pointer;border-radius:10px}
+.user-item:hover,.user-item.active{background:#fff0f6}
+.avatar{width:43px;height:43px;min-width:43px;border-radius:50%;background:#fce4ec;color:#c2185b;display:grid;place-items:center;font-weight:bold;font-size:18px}
+.user-name{font-weight:bold;font-size:14px}
+.user-phone{font-size:12px;color:#888;margin-top:4px}
+.chat-panel{display:flex;flex-direction:column;min-width:0}
+.chat-header{padding:14px;border-bottom:1px solid #f4d6e2;display:flex;align-items:center;gap:10px;font-weight:bold;color:#c2185b}
+#messages{flex:1;overflow-y:auto;padding:18px;background:#fffafd;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:78%;padding:11px 13px;border-radius:15px;font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.mine{align-self:flex-end;background:#e91e63;color:white;border-bottom-right-radius:4px}
+.theirs{align-self:flex-start;background:#fce4ec;color:#333;border-bottom-left-radius:4px}
+.msg-time{font-size:10px;opacity:.7;text-align:right;margin-top:5px}
+.composer{display:flex;gap:8px;padding:12px;border-top:1px solid #f4d6e2}
+.composer input{margin:0;min-width:0}
+.composer button{background:#e91e63;color:white;padding:0 18px;border-radius:10px}
+.empty{margin:auto;text-align:center;color:#999;padding:25px;line-height:1.6}
+.mobile-back{display:none;background:#fce4ec;color:#c2185b;padding:7px 10px;border-radius:8px}
+@media(max-width:650px){
+ .layout{display:block;height:calc(100vh - 62px);min-height:0}
+ .sidebar{height:100%;border:0}
+ .chat-panel{height:100%;display:none}
+ .layout.chat-open .sidebar{display:none}
+ .layout.chat-open .chat-panel{display:flex}
+ .mobile-back{display:block}
 }
-.info{
- background:#fff5f8;
- padding:12px;
- border-radius:12px;
- text-align:left;
- margin:10px 0;
- font-size:13px;
- overflow-wrap:anywhere;
-}
-.info strong{color:#c2185b}
 </style>
 </head>
-
 <body>
+<div id="app">
 
-<div class="card">
+<header>
+ <h2>💗 IZUU Messenger</h2>
+ <button id="logout" class="hidden">Logout</button>
+</header>
 
+<section id="loginArea" class="card">
  <div class="logo">IZ</div>
  <h1>IZUU Messenger</h1>
- <p class="subtitle">Private conversations, closer connections.</p>
-
- <!-- LOGIN -->
- <div id="loginArea">
-  <input id="phone" type="tel" value="+92"
-   placeholder="+923001234567">
-
-  <button id="sendOTP">Send Verification Code</button>
-
-  <div id="recaptcha-container"></div>
-
-  <div id="otpArea" class="hidden">
-   <input id="otp" type="text" inputmode="numeric"
-    maxlength="6" placeholder="Enter 6-digit OTP">
-   <button id="verifyOTP">Verify & Login</button>
-  </div>
+ <p>Private conversations, closer connections.</p>
+ <input id="phone" type="tel" value="+92" placeholder="+923001234567">
+ <button id="sendOTP" class="primary">Send Verification Code</button>
+ <div id="recaptcha-container"></div>
+ <div id="otpArea" class="hidden">
+  <input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP">
+  <button id="verifyOTP" class="primary">Verify & Login</button>
  </div>
+ <p id="loginMessage">Welcome to IZUU!</p>
+</section>
 
- <!-- PROFILE CREATION -->
- <div id="profileArea" class="hidden">
-  <h2>Create Your Profile</h2>
-  <p class="subtitle">Welcome! Tell us your name.</p>
+<section id="profileArea" class="card hidden">
+ <div class="logo">IZ</div>
+ <h2>Create Your Profile</h2>
+ <p>Enter your name to continue.</p>
+ <input id="fullName" maxlength="60" placeholder="Your full name">
+ <input id="profilePhone" disabled>
+ <button id="saveProfile" class="primary">Save Profile</button>
+ <p id="profileMessage"></p>
+</section>
 
-  <div class="profile-icon" id="profileInitial">IZ</div>
+<section id="mainArea" class="hidden">
+ <div class="layout" id="layout">
+  <aside class="sidebar">
+   <div class="side-title">Your Contacts</div>
+   <div id="userList"><div class="empty">Loading users...</div></div>
+  </aside>
 
-  <input id="fullName" type="text"
-   placeholder="Enter your full name" maxlength="60">
-
-  <input id="profilePhone" type="text" disabled>
-
-  <button id="saveProfile">Save Profile</button>
+  <main class="chat-panel">
+   <div class="chat-header">
+    <button class="mobile-back" id="backButton">←</button>
+    <div class="avatar" id="chatAvatar">IZ</div>
+    <span id="chatName">Select a user</span>
+   </div>
+   <div id="messages">
+    <div class="empty">💗<br>Choose a person to start chatting.</div>
+   </div>
+   <form id="composer" class="composer hidden">
+    <input id="messageInput" maxlength="2000" placeholder="Write a message..." autocomplete="off">
+    <button type="submit">Send</button>
+   </form>
+  </main>
  </div>
-
- <!-- PROFILE VIEW -->
- <div id="userArea" class="hidden">
-  <div class="profile-icon" id="userInitial">IZ</div>
-
-  <h2 id="displayName">Welcome!</h2>
-  <p class="subtitle">Your IZUU account is ready.</p>
-
-  <div class="info">
-   <strong>Phone Number</strong>
-   <p id="displayPhone"></p>
-  </div>
-
-  <div class="info">
-   <strong>Unique User ID</strong>
-   <p id="displayUID"></p>
-  </div>
-
-  <div class="info">
-   <strong>Registration Date</strong>
-   <p id="displayDate"></p>
-  </div>
-
-  <button id="logout" class="secondary">Logout</button>
- </div>
-
- <p id="message">Welcome to IZUU Messenger!</p>
+</section>
 
 </div>
 
 <script type="module">
-
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
 import {
- getAuth,
- RecaptchaVerifier,
- signInWithPhoneNumber,
- onAuthStateChanged,
- signOut
+ getAuth, RecaptchaVerifier, signInWithPhoneNumber,
+ onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 import {
- getFirestore,
- doc,
- getDoc,
- setDoc,
- serverTimestamp
+ getFirestore, doc, getDoc, setDoc, serverTimestamp,
+ collection, onSnapshot, query, where, orderBy, addDoc
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
-
-const firebaseConfig = {
- apiKey: "AIzaSyBSyjRK2S_SNuyW8zyuiNEoloFn7aO9ap0",
- authDomain: "izuu-messenger.firebaseapp.com",
- projectId: "izuu-messenger",
- storageBucket: "izuu-messenger.firebasestorage.app",
- messagingSenderId: "339993689873",
- appId: "1:339993689873:web:498f436ea43432c89f56b0",
- measurementId: "G-MSGXL6N2YZ"
+const firebaseConfig={
+ apiKey:"AIzaSyBSyjRK2S_SNuyW8zyuiNEoloFn7aO9ap0",
+ authDomain:"izuu-messenger.firebaseapp.com",
+ projectId:"izuu-messenger",
+ storageBucket:"izuu-messenger.firebasestorage.app",
+ messagingSenderId:"339993689873",
+ appId:"1:339993689873:web:498f436ea43432c89f56b0",
+ measurementId:"G-MSGXL6N2YZ"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
+let confirmationResult=null;
+let verifier=null;
+let currentUser=null;
+let selectedUser=null;
+let activeChatId=null;
+let stopUsers=null;
+let stopMessages=null;
 
-let confirmationResult = null;
-let verifier = null;
+function showLoginMessage(t){$("loginMessage").textContent=t;}
+function showProfileMessage(t){$("profileMessage").textContent=t;}
 
-function message(text){
- $("message").textContent = text;
-}
-
-function show(area){
- ["loginArea","profileArea","userArea"].forEach(id=>{
-  $(id).classList.add("hidden");
- });
- $(area).classList.remove("hidden");
+function showMainArea(){
+ $("loginArea").classList.add("hidden");
+ $("profileArea").classList.add("hidden");
+ $("mainArea").classList.remove("hidden");
+ $("logout").classList.remove("hidden");
 }
 
 function initials(name){
- return (name || "IZ").trim().charAt(0).toUpperCase();
+ return (name||"U").trim().charAt(0).toUpperCase();
+}
+
+function chatIdFor(uid1,uid2){
+ return [uid1,uid2].sort().join("_");
 }
 
 
-// SEND OTP
+// PHONE LOGIN
 
 $("sendOTP").addEventListener("click",async()=>{
-
- const phone = $("phone").value.trim();
-
+ const phone=$("phone").value.trim();
  if(!/^\+[1-9]\d{7,14}$/.test(phone)){
-  message("Please enter a valid phone number with country code.");
+  showLoginMessage("Enter a valid phone number including country code.");
   return;
  }
-
  try{
-  $("sendOTP").disabled = true;
-  message("Preparing verification...");
-
+  $("sendOTP").disabled=true;
+  showLoginMessage("Sending verification...");
   if(!verifier){
-   verifier = new RecaptchaVerifier(
-    auth,
-    "recaptcha-container",
-    {size:"normal"}
-   );
+   verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
   }
-
-  confirmationResult =
-   await signInWithPhoneNumber(auth,phone,verifier);
-
+  confirmationResult=await signInWithPhoneNumber(auth,phone,verifier);
   $("otpArea").classList.remove("hidden");
-  message("Verification code sent. Enter your OTP.");
-
- }catch(error){
-  console.error(error);
-  message(error.message);
-
-  if(verifier){
-   verifier.clear();
-   verifier = null;
-  }
-
+  showLoginMessage("Code sent. Enter your verification code.");
+ }catch(e){
+  console.error(e);
+  showLoginMessage(e.message);
+  if(verifier){verifier.clear();verifier=null;}
  }finally{
-  $("sendOTP").disabled = false;
+  $("sendOTP").disabled=false;
  }
 });
-
-
-// VERIFY OTP
 
 $("verifyOTP").addEventListener("click",async()=>{
-
- const code = $("otp").value.trim();
-
+ const code=$("otp").value.trim();
  if(!/^\d{6}$/.test(code)){
-  message("Please enter the 6-digit OTP.");
+  showLoginMessage("Enter the 6-digit code.");
   return;
  }
-
  try{
-  $("verifyOTP").disabled = true;
-  message("Verifying your account...");
-
+  $("verifyOTP").disabled=true;
+  showLoginMessage("Checking code...");
   await confirmationResult.confirm(code);
-
- }catch(error){
-  console.error(error);
-  message(error.message);
-
+ }catch(e){
+  console.error(e);
+  showLoginMessage(e.message);
  }finally{
-  $("verifyOTP").disabled = false;
+  $("verifyOTP").disabled=false;
  }
 });
 
 
-// CHECK PROFILE AFTER LOGIN
+// AUTH AND PROFILE CHECK
 
 onAuthStateChanged(auth,async user=>{
+ currentUser=user;
 
  if(!user){
-  show("loginArea");
+  cleanupListeners();
+  $("loginArea").classList.remove("hidden");
+  $("profileArea").classList.add("hidden");
+  $("mainArea").classList.add("hidden");
+  $("logout").classList.add("hidden");
   return;
  }
 
  try{
-  message("Checking your profile...");
-
-  const userRef = doc(db,"users",user.uid);
-  const userSnap = await getDoc(userRef);
-
-  if(userSnap.exists()){
-
-   const data = userSnap.data();
-
-   $("displayName").textContent = data.name || "IZUU User";
-   $("displayPhone").textContent = user.phoneNumber || "";
-   $("displayUID").textContent = user.uid;
-   $("userInitial").textContent = initials(data.name);
-
-   if(data.createdAt && data.createdAt.toDate){
-    $("displayDate").textContent =
-     data.createdAt.toDate().toLocaleDateString();
-   }else{
-    $("displayDate").textContent = "Registered";
-   }
-
-   show("userArea");
-   message("Welcome back to IZUU Messenger!");
-
-  }else{
-
-   $("profilePhone").value = user.phoneNumber || "";
-   $("fullName").value = "";
-   show("profileArea");
-   message("Please create your profile.");
-
+  const snap=await getDoc(doc(db,"users",user.uid));
+  if(!snap.exists()){
+   $("loginArea").classList.add("hidden");
+   $("mainArea").classList.add("hidden");
+   $("profileArea").classList.remove("hidden");
+   $("profilePhone").value=user.phoneNumber||"";
+   return;
   }
-
- }catch(error){
-  console.error(error);
-  message("Profile error: " + error.message);
+  showMainArea();
+  startUsersListener();
+ }catch(e){
+  console.error(e);
+  alert("Could not load profile: "+e.message);
  }
 });
 
@@ -340,56 +247,229 @@ onAuthStateChanged(auth,async user=>{
 // SAVE PROFILE
 
 $("saveProfile").addEventListener("click",async()=>{
-
- const user = auth.currentUser;
- const name = $("fullName").value.trim();
-
- if(!user){
-  message("Please login first.");
-  return;
- }
-
- if(name.length < 2){
-  message("Please enter your full name.");
-  return;
- }
+ const name=$("fullName").value.trim();
+ if(!currentUser){showProfileMessage("Please login again.");return;}
+ if(name.length<2){showProfileMessage("Please enter your name.");return;}
 
  try{
-  $("saveProfile").disabled = true;
-  message("Saving your profile...");
-
-  const userRef = doc(db,"users",user.uid);
-
-  await setDoc(userRef,{
-   uid:user.uid,
+  $("saveProfile").disabled=true;
+  showProfileMessage("Saving profile...");
+  await setDoc(doc(db,"users",currentUser.uid),{
+   uid:currentUser.uid,
    name:name,
-   phone:user.phoneNumber || "",
+   phone:currentUser.phoneNumber||"",
    createdAt:serverTimestamp()
   });
-
-  message("Profile saved successfully!");
-
- }catch(error){
-  console.error(error);
-  message("Unable to save: " + error.message);
-
+  showMainArea();
+  startUsersListener();
+ }catch(e){
+  console.error(e);
+  showProfileMessage(e.message);
  }finally{
-  $("saveProfile").disabled = false;
+  $("saveProfile").disabled=false;
  }
 });
 
 
-// LOGOUT
+// LOAD ALL REGISTERED USERS
 
-$("logout").addEventListener("click",async()=>{
+function startUsersListener(){
+ if(stopUsers)stopUsers();
+
+ stopUsers=onSnapshot(collection(db,"users"),snapshot=>{
+  const list=$("userList");
+  list.replaceChildren();
+
+  let count=0;
+  snapshot.forEach(userDoc=>{
+   const user=userDoc.data();
+   if(userDoc.id===currentUser.uid)return;
+   count++;
+
+   const item=document.createElement("div");
+   item.className="user-item";
+
+   const avatar=document.createElement("div");
+   avatar.className="avatar";
+   avatar.textContent=initials(user.name);
+
+   const details=document.createElement("div");
+   const name=document.createElement("div");
+   name.className="user-name";
+   name.textContent=user.name||"IZUU User";
+
+   const phone=document.createElement("div");
+   phone.className="user-phone";
+   phone.textContent=user.phone||"";
+
+   details.append(name,phone);
+   item.append(avatar,details);
+   item.addEventListener("click",()=>openChat({
+    uid:userDoc.id,
+    name:user.name||"IZUU User",
+    phone:user.phone||""
+   },item));
+
+   list.append(item);
+  });
+
+  if(count===0){
+   const empty=document.createElement("div");
+   empty.className="empty";
+   empty.textContent="No other users yet. Invite someone to join IZUU!";
+   list.append(empty);
+  }
+ },error=>{
+  console.error(error);
+  $("userList").textContent="Unable to load users: "+error.message;
+ });
+}
+
+
+// OPEN ONE-TO-ONE CHAT
+
+async function openChat(user,item){
+ if(!currentUser)return;
+
+ selectedUser=user;
+ activeChatId=chatIdFor(currentUser.uid,user.uid);
+
+ document.querySelectorAll(".user-item").forEach(el=>el.classList.remove("active"));
+ if(item)item.classList.add("active");
+
+ $("chatName").textContent=user.name;
+ $("chatAvatar").textContent=initials(user.name);
+ $("messages").replaceChildren();
+
+ const loading=document.createElement("div");
+ loading.className="empty";
+ loading.textContent="Opening conversation...";
+ $("messages").append(loading);
+ $("composer").classList.remove("hidden");
+ $("layout").classList.add("chat-open");
 
  try{
-  await signOut(auth);
-  message("You have logged out.");
+  const chatRef=doc(db,"chats",activeChatId);
+  const chatSnap=await getDoc(chatRef);
 
- }catch(error){
-  message(error.message);
+  if(!chatSnap.exists()){
+   await setDoc(chatRef,{
+    members:[currentUser.uid,user.uid].sort(),
+    createdAt:serverTimestamp()
+   });
+  }
+
+  listenForMessages();
+ }catch(e){
+  console.error(e);
+  $("messages").textContent="Could not open chat: "+e.message;
  }
+}
+
+
+// REAL-TIME MESSAGES
+
+function listenForMessages(){
+ if(stopMessages)stopMessages();
+
+ const messagesRef=collection(db,"chats",activeChatId,"messages");
+ const q=query(messagesRef,orderBy("createdAt","asc"));
+
+ stopMessages=onSnapshot(q,snapshot=>{
+  const area=$("messages");
+  area.replaceChildren();
+
+  if(snapshot.empty){
+   const empty=document.createElement("div");
+   empty.className="empty";
+   empty.textContent="Say hello! Send your first message. 💗";
+   area.append(empty);
+   return;
+  }
+
+  snapshot.forEach(messageDoc=>{
+   const data=messageDoc.data();
+
+   const bubble=document.createElement("div");
+   bubble.className="bubble "+(data.senderId===currentUser.uid?"mine":"theirs");
+
+   const content=document.createElement("div");
+   content.textContent=data.text||"";
+   bubble.append(content);
+
+   const time=document.createElement("div");
+   time.className="msg-time";
+   if(data.createdAt?.toDate){
+    time.textContent=data.createdAt.toDate().toLocaleTimeString([],{
+     hour:"2-digit",minute:"2-digit"
+    });
+   }else{
+    time.textContent="Sending...";
+   }
+   bubble.append(time);
+   area.append(bubble);
+  });
+
+  area.scrollTop=area.scrollHeight;
+ },error=>{
+  console.error(error);
+  $("messages").textContent="Message loading error: "+error.message;
+ });
+}
+
+
+// SEND MESSAGE
+
+$("composer").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ const text=$("messageInput").value.trim();
+ if(!text||!activeChatId||!currentUser)return;
+
+ const button=$("composer").querySelector("button");
+ button.disabled=true;
+
+ try{
+  await addDoc(collection(db,"chats",activeChatId,"messages"),{
+   text:text,
+   senderId:currentUser.uid,
+   createdAt:serverTimestamp()
+  });
+  $("messageInput").value="";
+ }catch(e){
+  console.error(e);
+  alert("Message could not be sent: "+e.message);
+ }finally{
+  button.disabled=false;
+  $("messageInput").focus();
+ }
+});
+
+
+// MOBILE BACK BUTTON
+
+$("backButton").addEventListener("click",()=>{
+ $("layout").classList.remove("chat-open");
+ if(stopMessages){stopMessages();stopMessages=null;}
+ activeChatId=null;
+ selectedUser=null;
+ $("composer").classList.add("hidden");
+});
+
+
+// LOGOUT AND CLEANUP
+
+function cleanupListeners(){
+ if(stopUsers){stopUsers();stopUsers=null;}
+ if(stopMessages){stopMessages();stopMessages=null;}
+ activeChatId=null;
+ selectedUser=null;
+}
+
+$("logout").addEventListener("click",async()=>{
+ cleanupListeners();
+ try{await signOut(auth);}
+ catch(e){alert(e.message);}
 });
 
 </script>
