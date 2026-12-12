@@ -337,7 +337,34 @@ function startContacts(){
  },e=>{console.error(e);$("contacts").textContent="Unable to load contacts: "+e.message;});
 }
 
+
 async function openChat(user,row){
+ selected=user;
+ activeChat=[me.uid,user.uid].sort().join("_");
+
+ document.querySelectorAll(".contact").forEach(x=>x.classList.remove("active"));
+ row.classList.add("active");
+
+ $("chatTitle").textContent=user.name;
+ $("composer").classList.remove("hidden");
+ $("messages").innerHTML='<div class="empty">Opening conversation...</div>';
+
+ try{
+  const ref=doc(db,"chats",activeChat);
+
+  await setDoc(ref,{
+   members:[me.uid,user.uid].sort(),
+   createdAt:serverTimestamp()
+  },{merge:true});
+
+  listenMessages();
+
+ }catch(e){
+  console.error(e);
+  $("messages").textContent="Could not open chat: "+e.message;
+ }
+}
+
  selected=user;activeChat=[me.uid,user.uid].sort().join("_");
  document.querySelectorAll(".contact").forEach(x=>x.classList.remove("active"));
  row.classList.add("active");
