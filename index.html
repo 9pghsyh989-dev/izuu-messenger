@@ -166,7 +166,6 @@ function showLoggedIn(profile){
   $("loginScreen").classList.add("hidden");$("messenger").classList.remove("hidden");
   $("myName").textContent=profile.name || profile.username || "User";
   $("myAvatar").textContent=initials(profile.name || profile.username);
-  $("myRole").textContent=profile.role==="superadmin" ? "Super Admin" : "IZUU Member";
   $("adminPanel").classList.toggle("hidden", profile.role!=="superadmin");
   $("adminUsers").innerHTML="";
   startMyPresence(profile.uid);
